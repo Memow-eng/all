@@ -1,0 +1,7 @@
+<launch>
+    <!-- 加载 NMPC 参数 -->
+    <rosparam command="load" file="$(find nmpc_control)/config/config.yaml" />
+
+    <!-- NMPC 控制器节点 -->
+    <!-- <node pkg="nmpc_control" type="nmpc_node" name="nmpc_control" output="screen" /> -->
+</launch>

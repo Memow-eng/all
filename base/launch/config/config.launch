@@ -1,0 +1,8 @@
+<launch>
+
+  <rosparam file="$(find base)/config/config.yaml" />
+  
+  <node name="init" pkg="base" type="init" output="screen" />
+
+
+</launch>

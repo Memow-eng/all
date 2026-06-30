@@ -1,0 +1,48 @@
+    '''...需要改..........................'''
+    name += 'tophat_'
+    '''...需要改..........................'''
+    name_flag = find_start_p(name = name, dir_path = dir_path)
+    if name_flag != 0:
+        print(f"{name}的训练已经完成")
+    else:
+        name2 = name2.replace(name, '')
+
+        # 有参数参考，并且 name2为文件名
+        if name2 != 'None':
+            name2 = name2.replace('None', '')
+            name2 = sub_name(name2)
+            file_path = os.path.join(dir_path, name2)
+            with open(file_path, 'r') as f:
+                '''...需要改..........................'''
+                with tqdm(total=len(frames) * 10 * 25, desc=f"mor_tophat-进度 {len(frames)}", ncols=100) as pbar:
+                    for idx, line in enumerate(f, start=1):
+                        line = line.split('--')[0].strip()
+                        use_param(name2, line)
+                        for i in range(len(frames)):
+                            mor_tophat_iteration(ir=ir, i=i, progress_bar=pbar, mode = the_mode)
+                        
+                        top = Get_param_one(mor_tophat_all, 1)
+                        for param2, score in top.items():
+                            all_param.append(f"{line.strip()}, {repr(param2)}--{score / len(frames) * 100}%\n")
+                        mor_tophat_all.clear()
+                
+                '''...需要改..........................'''
+        # 没有参数参考 
+        else:
+            '''...需要改..........................'''
+            with tqdm(total=len(frames) * 25, desc=f"mor_tophat-进度 {len(frames)}", ncols=100) as pbar:
+                for i in range(len(frames)):
+                    mor_tophat_iteration(ir=ir, i=i, progress_bar=pbar, mode = the_mode)
+
+            top = Get_param_one(mor_tophat_all, 10)
+
+            for param2, score in top.items():
+                all_param.append(f"{repr(param2)}--{score / len(frames) * 100}%\n")
+            '''...需要改..........................'''
+            
+        file_path = os.path.join(dir_path, name)
+        with open(file_path, 'w') as f:
+            f.write(''.join(all_param[:10]))
+        
+    name2 += name
+    all_param.clear()

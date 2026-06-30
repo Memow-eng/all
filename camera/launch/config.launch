@@ -1,0 +1,8 @@
+<launch>
+
+  <rosparam file="$(find camera)/config/config.yaml" />
+  
+  <!-- <node name="get_send_image" pkg="camera" type="get_send_image.py" output="screen" /> -->
+
+  <node name="get_send_image_down" pkg="camera" type="get_send_image_down.py" output="screen" />
+</launch>

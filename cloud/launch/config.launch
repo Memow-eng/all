@@ -1,0 +1,6 @@
+<launch>
+
+  <rosparam file="$(find cloud)/config/config.yaml" />
+  
+  <node name="get_send_cloud" pkg="cloud" type="get_send_cloud.py" output="screen" />
+</launch>

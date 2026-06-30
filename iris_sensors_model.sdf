@@ -1,0 +1,263 @@
+<?xml version="1.0" ?>
+<!--
+  iris 传感器扩展模型
+  
+  用法：把这个文件放到 PX4 的 iris 模型目录，替换或新建：
+    ~/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models/iris_sensors/
+  
+  原理：PX4 SITL 启动时会加载 model://iris_sensors，
+  这个模型 include 了原版 iris，然后追加 D435 + Mid-360 传感器。
+-->
+<sdf version="1.5">
+  <model name="iris_sensors">
+
+    <!-- 加载 PX4 原版 iris（含飞控、电机、螺旋桨） -->
+    <include>
+      <uri>model://iris</uri>
+    </include>
+
+    <!-- ============================================================ -->
+    <!--  Intel RealSense D435 深度相机                                 -->
+    <!--  安装位置: 机头前方 8cm, 向下倾斜 10°                          -->
+    <!--  基线: 50mm, 深度 848x480@30Hz, RGB 640x480@30Hz              -->
+    <!-- ============================================================ -->
+    <link name="d435_link">
+      <pose>0.08 0 0.0 0 0.175 0</pose>
+      <inertial>
+        <mass>0.072</mass>
+        <inertia>
+          <ixx>3.0e-5</ixx><iyy>3.0e-5</iyy><izz>3.0e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="d435_body">
+        <geometry>
+          <box><size>0.025 0.09 0.025</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1</ambient>
+          <diffuse>0.25 0.25 0.25 1</diffuse>
+          <specular>0.4 0.4 0.4 1</specular>
+        </material>
+      </visual>
+
+      <!-- D435 深度 + 点云 -->
+      <sensor name="d435_depth" type="depth">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.518</horizontal_fov>
+          <image>
+            <width>848</width>
+            <height>480</height>
+            <format>R_FLOAT32</format>
+          </image>
+          <clip><near>0.1</near><far>10.0</far></clip>
+        </camera>
+        <plugin name="d435_depth_plugin" filename="libgazebo_ros_openni_kinect.so">
+          <robotNamespace>/d435</robotNamespace>
+          <cameraName>depth</cameraName>
+          <imageTopicName>infra1/image_rect_raw</imageTopicName>
+          <cameraInfoTopicName>infra1/camera_info</cameraInfoTopicName>
+          <depthImageTopicName>depth/image_rect_raw</depthImageTopicName>
+          <depthImageCameraInfoTopicName>depth/camera_info</depthImageCameraInfoTopicName>
+          <pointCloudTopicName>depth/color/points</pointCloudTopicName>
+          <frameName>d435_depth_optical_frame</frameName>
+          <pointCloudCutoff>0.1</pointCloudCutoff>
+          <pointCloudCutoffMax>10.0</pointCloudCutoffMax>
+          <baseline>0.05</baseline>
+          <focalLength>425.0</focalLength>
+        </plugin>
+      </sensor>
+
+      <!-- D435 RGB -->
+      <sensor name="d435_color" type="camera">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.204</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.1</near><far>100</far></clip>
+        </camera>
+        <plugin name="d435_color_plugin" filename="libgazebo_ros_camera.so">
+          <robotNamespace>/d435</robotNamespace>
+          <cameraName>color</cameraName>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>d435_color_optical_frame</frameName>
+        </plugin>
+      </sensor>
+
+      <!-- D435 左 IR -->
+      <sensor name="d435_infra1" type="camera">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.518</horizontal_fov>
+          <image>
+            <width>848</width>
+            <height>480</height>
+            <format>L8</format>
+          </image>
+          <clip><near>0.1</near><far>15</far></clip>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+        </camera>
+        <plugin name="d435_infra1_plugin" filename="libgazebo_ros_camera.so">
+          <robotNamespace>/d435</robotNamespace>
+          <cameraName>infra1</cameraName>
+          <imageTopicName>image_rect_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>d435_infra1_optical_frame</frameName>
+        </plugin>
+      </sensor>
+
+      <!-- D435 右 IR (基线 50mm) -->
+      <sensor name="d435_infra2" type="camera">
+        <pose>0 -0.05 0 0 0 0</pose>
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.518</horizontal_fov>
+          <image>
+            <width>848</width>
+            <height>480</height>
+            <format>L8</format>
+          </image>
+          <clip><near>0.1</near><far>15</far></clip>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+        </camera>
+        <plugin name="d435_infra2_plugin" filename="libgazebo_ros_camera.so">
+          <robotNamespace>/d435</robotNamespace>
+          <cameraName>infra2</cameraName>
+          <imageTopicName>image_rect_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>d435_infra2_optical_frame</frameName>
+          <hackBaseline>0.05</hackBaseline>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="d435_joint" type="fixed">
+      <parent>iris::base_link</parent>
+      <child>d435_link</child>
+    </joint>
+
+    <!-- ============================================================ -->
+    <!--  Livox Mid-360 3D 激光雷达                                     -->
+    <!--  安装位置: 机身下方 4cm                                        -->
+    <!--  360°×59° FOV, 0.1-40m, 10Hz                                  -->
+    <!-- ============================================================ -->
+    <link name="mid360_link">
+      <pose>0 0 -0.04 0 0 0</pose>
+      <inertial>
+        <mass>0.265</mass>
+        <inertia>
+          <ixx>1.5e-4</ixx><iyy>1.5e-4</iyy><izz>2.0e-4</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="mid360_body">
+        <geometry>
+          <cylinder><radius>0.0375</radius><length>0.042</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient>
+          <diffuse>0.2 0.2 0.2 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- 3D LiDAR: 360°水平 × 59°垂直 (-7°~+52°), 16线 -->
+      <sensor name="mid360_lidar" type="ray">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>true</visualize>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.1222</min_angle>
+              <max_angle>0.9076</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.1</min>
+            <max>40.0</max>
+            <resolution>0.002</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.02</stddev>
+          </noise>
+        </ray>
+        <plugin name="mid360_plugin" filename="libgazebo_ros_block_laser.so">
+          <robotNamespace>/mid360</robotNamespace>
+          <topicName>points</topicName>
+          <frameName>mid360_link</frameName>
+          <updateRate>10.0</updateRate>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="mid360_joint" type="fixed">
+      <parent>iris::base_link</parent>
+      <child>mid360_link</child>
+    </joint>
+
+    <!-- ============================================================ -->
+    <!--  IMU (200Hz)                                                  -->
+    <!-- ============================================================ -->
+    <link name="imu_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-7</ixx><iyy>1e-7</iyy><izz>1e-7</izz>
+        </inertia>
+      </inertial>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.0003</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.0003</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.0003</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+        <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <robotNamespace>/uav</robotNamespace>
+          <topicName>imu/data</topicName>
+          <frameName>imu_link</frameName>
+          <updateRateHZ>200.0</updateRateHZ>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent>iris::base_link</parent>
+      <child>imu_link</child>
+    </joint>
+
+  </model>
+</sdf>

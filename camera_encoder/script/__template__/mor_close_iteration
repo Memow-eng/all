@@ -1,0 +1,62 @@
+mor_close_all = defaultdict(float) 
+mor_close = {}
+
+
+
+def mor_close_iteration(**k):
+    global mor_close
+    mor_close = {}
+
+    # 表示当前帧的索引
+    i = k.get("i", 0)
+
+    ir = k.get("ir", None)
+
+    # 保留分数从高到低的多少个
+    top = k.get("top", 1)
+
+    # 每一次迭代最多保留多少参数
+    max_len = k.get("max_len", 10)
+
+    # 进度条
+    progress_bar = k.get("progress_bar", None)
+
+    img = get_frame(i)   
+
+    mode = k.get("mode", 'color_rcg')
+
+    for i in range(1, 50, 2):
+        ir.set_step_params(
+            mor_close={"kernel": i},
+        )
+        img_out = ir.run(img)
+
+        '''....需要改.....................................'''
+        mor_close[(i)] = 0
+
+        if mode == 'color_rcg':
+            info = ir.get_step_result("get_color_info", index=1)
+            info2 = ir.get_step_result("get_color_info", index=2)
+
+
+            
+            if info == 1:
+                if info2 == 0: 
+                    mor_close[(i)] += 1
+                    # show.show_fps(img_out, 30)
+                    # print(i)
+                else: mor_close[(i)] += 0.01
+        if mode == 'edge_rcg' or mode == 'color_rcg, edge_rcg':
+            info = ir.get_step_result("get_edge_info", index = 1)
+            if info[1] != []:
+                mor_close[(i)] += 1
+
+        '''....需要改.....................................'''
+
+        progress_bar.update(1)
+
+    mor_close = Get_param_one(mor_close, max_len, top, mode = 'avg')
+
+    for key, value in mor_close.items():
+        if key not in mor_close_all: mor_close_all[key] = 0
+        mor_close_all[key] += value

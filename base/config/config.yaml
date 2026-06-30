@@ -1,0 +1,60 @@
+# 将飞机坐标广播
+yaml_pos_global: 0
+
+# 飞机飞行最大帧率
+yaml_pos_fre: 50
+
+# yaml_offboard/data = 0: 程序进入offboard, 无法手动进入offboard，且遥控器无法手控
+# yaml_offboard/data = 1: 遥控器进入offboard, 且遥控器可以手控
+# yaml_offboard/data = 2: 程序直接进入offboard
+# yaml_offboard/auto_in: 程序进入offboard的模式
+# yaml_offboard/auto_in/data = 0：使用共享内存进入offboard，SHARE_MEM<u8> in_offboard("in_offboard")。发送1进入offboard
+# yaml_offboard/auto_in/data = 1：使用参数列表进入offboard，list.Send<i32>("in_offboard", 1), 发送1进入offboard
+yaml_offboard:
+  data: 2
+  auto_in:
+    data: 1
+
+
+
+# yaml_unlock/data = 0: 程序直接解锁
+# yaml_unlock/data = 1: 程序控制解锁
+# yaml_unlock/auto_in: 解锁方式
+# yaml_unlock/auto_in/data = 0：使用共享内存解锁，SHARE_MEM<u8> in_unlock("in_unlock")。发送1解锁
+# yaml_unlock/auto_in/data = 1：使用参数列表解锁，list.Send<i32>("in_unlock", 1), 发送1解锁
+yaml_unlock:
+  data: 0
+  auto_in:
+    data: 1
+
+
+
+
+
+# 初始高度, 可由代码覆盖 -0.16
+yaml_start_z: 1.04
+
+# 常态速度
+yaml_xy_speed: 1
+
+# 飞行范围限制 + 点云图显示范围限制
+yaml_limit_x_min: -0.5
+yaml_limit_x_max: 4.2
+
+yaml_limit_y_min: -0.5
+yaml_limit_y_max: 3.2
+
+yaml_limit_z_min: -10
+yaml_limit_z_max: 1.3
+
+
+
+
+
+
+# 放最后，用于判断是否加载完成
+yaml_end: 0
+
+
+
+

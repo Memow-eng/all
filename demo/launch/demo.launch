@@ -1,0 +1,9 @@
+<launch>
+
+
+
+<node pkg="demo" type="demo_simple_path" name="demo_simple_path" output="screen" />
+
+
+
+</launch>

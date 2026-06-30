@@ -1,0 +1,11 @@
+<launch>
+
+  <rosparam file="$(find debug)/config/config.yaml" />
+  
+
+
+<node pkg="debug" type="debug" name="debug" output="screen" />
+
+
+
+</launch>

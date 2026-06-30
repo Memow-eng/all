@@ -1,0 +1,9 @@
+
+'''........v..train_cl_work.....................................................'''
+
+def img_cl_work(**k):
+    global name, name2
+    pid = os.getpid()
+    unique_name = f"{name}_{pid}"
+    file_path = os.path.join(dir_path, unique_name)
+    '''........^..train_cl_work.....................................................'''

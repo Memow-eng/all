@@ -1,0 +1,51 @@
+
+edge_all = defaultdict(float) 
+edge = {}
+
+
+
+def edge_iteration(**k):
+    global edge
+    edge = {}
+
+    # 表示当前帧的索引
+    i = k.get("i", 0)
+
+    ir = k.get("ir", None)
+
+    # 保留分数从高到低的多少个
+    top = k.get("top", 1)
+
+    # 每一次迭代最多保留多少参数
+    max_len = k.get("max_len", 10)
+
+    # 进度条
+    progress_bar = k.get("progress_bar", None)
+
+    img = get_frame(i)   
+
+    mode = k.get("mode", 'color_rcg')
+
+    for i in np.arange(0.001, 0.201, 0.001):
+        ir.set_step_params(
+            get_edge_info = {"accuracy": i}, 
+        )
+        img_out = ir.run(img)
+
+        '''....需要改.....................................'''
+        edge[(i)] = 0
+
+        if mode == 'edge_rcg' or mode == 'color_rcg, edge_rcg' or mode == 'qr_rcg':
+            info = ir.get_step_result("get_edge_info", index = 1)
+            if info[1] != []:
+                edge[(i)] += 1
+
+        '''....需要改.....................................'''
+
+        progress_bar.update(1)
+
+    edge = Get_param_one(edge, max_len, top, mode = 'avg')
+
+    for key, value in edge.items():
+        if key not in edge_all: edge_all[key] = 0
+        edge_all[key] += value

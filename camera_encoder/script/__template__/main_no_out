@@ -1,0 +1,13 @@
+
+
+'''........v..main_no_out.....................................................'''
+
+if __name__ == "__main__":
+    process1 = multiprocessing.Process(target=img_cl_work)
+
+    process1.start()
+
+    process1.join()
+'''........^..main_no_out.....................................................'''
+
+

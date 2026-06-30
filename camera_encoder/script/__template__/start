@@ -1,0 +1,40 @@
+
+'''........v..satrt.....................................................'''
+
+
+#!/usr/bin/env python3
+# coding=utf-8
+
+import sys
+import os
+script_dir = os.path.dirname(os.path.abspath(__file__))
+
+base_app_path = os.path.abspath(os.path.join(script_dir, '../../'))
+
+sys.path.append(base_app_path)
+
+# print(base_app_path)
+
+import rospy
+from app_path import share_mems
+from camera_path import show_image, img_cl, img_run_cl, img_trans
+from app_path import check_params
+import cv2
+import multiprocessing
+import struct
+
+
+check_params(rospy.get_param('yawl_img_end', default=0))
+
+img_w = rospy.get_param('yawl_img_size/w', default=320)
+img_h = rospy.get_param('yawl_img_size/h', default=240)
+
+
+share = share_mems("image")
+share.create()
+
+show = show_image()
+
+info1 = None
+
+'''........^satrt.....................................................'''

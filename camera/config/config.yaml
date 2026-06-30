@@ -1,0 +1,14 @@
+
+# 图像大小
+yawl_img_size: 
+  w: 640
+  h: 480
+
+
+# 拍照频率
+yawl_img_fre: 30
+
+
+
+# 
+yawl_img_end: 1

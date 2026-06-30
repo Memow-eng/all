@@ -1,0 +1,7 @@
+<launch>
+
+  
+  <node name="demo_getshare_img" pkg="camera" type="demo_getshare_img.py" output="screen" />
+
+
+</launch>

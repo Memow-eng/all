@@ -1,0 +1,7 @@
+
+# 点云读取速度
+yaml_cloud_fre: 10
+
+yaml_cloud_buffer_size: 1000
+
+yaml_cloud_end: 1
